@@ -136,3 +136,109 @@ disconnected_edges = [(2, 10), (10, 9), (9, 8), (8, 7)]
 
 print("Disconnected network:", is_network_up(disconnected_edges))
 print("Disconnected test passed:", is_network_up(disconnected_edges) == False)
+
+
+# Part B - Destruction Spectrum, Table 1
+
+from destruction_spectrum import estimate_destruction_spectrum
+
+print("\nTable 1 - Destruction Spectra")
+
+M_values_ds = [1000, 10000, 50000]
+spectra = {}
+
+for M in M_values_ds:
+    spectra[M] = estimate_destruction_spectrum(M)
+
+print(f"{'i':<6} {'M=1000':<12} {'M=10000':<12} {'M=50000':<12}")
+print("-" * 44)
+
+for i in range(len(EDGES)):
+    print(
+        f"{i + 1:<6} "
+        f"{spectra[1000][i]:<12.5f} "
+        f"{spectra[10000][i]:<12.5f} "
+        f"{spectra[50000][i]:<12.5f}"
+    )
+
+print("\nSpectrum Sums:")
+for M in M_values_ds:
+    print(f"M={M}: {sum(spectra[M]):.6f}")
+
+
+# Part B - Table 2: Reliability from Destruction Spectrum
+
+from destruction_spectrum import reliability_from_spectrum
+
+print("\nTable 2 - Reliability from Destruction Spectrum")
+
+print(f"{'p':<8} {'M=1000':<12} {'M=10000':<12} {'M=50000':<12}")
+print("-" * 44)
+
+for p in p_values:
+    results = []
+
+    for M in M_values_ds:
+        R = reliability_from_spectrum(spectra[M], p)
+        results.append(R)
+
+    print(
+        f"{p:<8} "
+        f"{results[0]:<12.4f} "
+        f"{results[1]:<12.4f} "
+        f"{results[2]:<12.4f}"
+    )
+
+
+# Part B - Table 3: Reliability using Crude Monte Carlo
+
+print("\nTable 3 - Reliability from Crude Monte Carlo")
+
+print(f"{'p':<8} {'M=1000':<12} {'M=10000':<12} {'M=50000':<12}")
+print("-" * 44)
+
+for p in p_values:
+    results = []
+
+    for M in M_values_ds:
+        R = estimate_reliability(p, M)
+        results.append(R)
+
+    print(
+        f"{p:<8} "
+        f"{results[0]:<12.4f} "
+        f"{results[1]:<12.4f} "
+        f"{results[2]:<12.4f}"
+    )
+
+# Part B - Table 4: Ten Independent Runs
+
+p_test = 0.95
+M_test = 1000
+num_tests = 10
+
+ds_results = []
+cmc_results = []
+
+for run in range(num_tests):
+    # Generate a new Destruction Spectrum
+    spectrum = estimate_destruction_spectrum(M_test)
+
+    # Estimate reliability using the spectrum
+    R_ds = reliability_from_spectrum(spectrum, p_test)
+    ds_results.append(R_ds)
+
+    # Estimate reliability using CMC
+    R_cmc = estimate_reliability(p_test, M_test)
+    cmc_results.append(R_cmc)
+
+print("\nTable 4 - Ten Independent Runs")
+print(f"{'i':<6} {'Destruction Spectrum':<24} {'CMC':<12}")
+print("-" * 44)
+
+for i in range(num_tests):
+    print(
+        f"{i + 1:<6} "
+        f"{ds_results[i]:<24.6f} "
+        f"{cmc_results[i]:<12.6f}"
+    )
