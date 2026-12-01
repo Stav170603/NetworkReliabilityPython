@@ -1,13 +1,10 @@
 
-
 from network_graph import VERTICES, EDGES, TERMINALS
 from connectivity import is_network_up
 from monte_carlo import estimate_reliability
 
 
-# ==========================================
 # Part A-B: Network Information and Validation
-# ==========================================
 
 print("Network Reliability - Crude Monte Carlo")
 print("Number of vertices:", len(VERTICES))
@@ -34,9 +31,7 @@ print("All edges UP:", is_network_up(EDGES))
 print("All edges DOWN:", is_network_up([]))
 
 
-# ==========================================
 # Part C-D: Reliability Estimation Table
-# ==========================================
 
 # Simulation parameters
 p_values = [
@@ -62,9 +57,7 @@ for p in p_values:
     print(f"{p:<8} {results[0]:<12.4f} {results[1]:<12.4f}")
 
 
-# ==========================================
 # Part E: Five Runs and Relative Error
-# ==========================================
 
 # Parameters for Part E
 p = 0.9
@@ -86,12 +79,19 @@ for run in range(num_runs):
 S = sum(five_results) / len(five_results)
 
 # Calculate relative error using the lecture formula:
-# re(S_hat) = sqrt((1 - S) / (S * N))
-# S is estimated using the mean of the five runs
+# Var(S_hat) = S * (1 - S) / N
+# SD(S_hat) = sqrt(Var(S_hat))
+# re(S_hat) = SD(S_hat) / E(S_hat)
+# The mean of the five runs is used to estimate S.
+# N = 1000 refers to the simulations in one run.
 
 if S > 0:
-    relative_error = ((1 - S) / (S * N)) ** 0.5
+    variance = S * (1 - S) / N
+    standard_deviation = variance ** 0.5
+    relative_error = standard_deviation / S
 else:
+    variance = None
+    standard_deviation = None
     relative_error = None
 
 # Display final results
@@ -99,11 +99,12 @@ print("\nPart E - Results")
 print(f"Estimated reliability (S): {S:.4f}")
 
 if relative_error is not None:
+    print(f"Variance: {variance:.10f}")
+    print(f"Standard deviation: {standard_deviation:.8f}")
     print(f"Relative error: {relative_error:.6f}")
     print(f"Relative error (%): {relative_error * 100:.4f}%")
 else:
     print("Relative error cannot be calculated when S = 0.")
-
 
 
 # Edge Case Tests
@@ -120,9 +121,7 @@ print("p = 0 test passed:", R_zero == 0.0)
 print("p = 1 test passed:", R_one == 1.0)
 
 
-
 # Connectivity Tests
-
 
 print("\nConnectivity Tests")
 
